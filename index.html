@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ORBIT</title>
+<style>
+:root{--bg:#0b0b0f;--s1:#101016;--s2:#17171f;--s3:#20202c;--line:#272734;--tx:#f2f2f7;--mt:#8d8da3;--ac:#7c6af0;--ac2:color-mix(in srgb,var(--ac),#fff 35%);--ok:#3ecf8e;--er:#f06a6a;color-scheme:dark;background:var(--bg);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme=light]{--bg:#f3f3f8;--s1:#fff;--s2:#f0f0f6;--s3:#e4e4ee;--line:#dadae6;--tx:#16161e;--mt:#667;--ac2:color-mix(in srgb,var(--ac),#000 20%);color-scheme:light}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,.in:focus-visible{outline:2px solid var(--ac2);outline-offset:2px}
+small{color:var(--mt);font-size:12px}
+h2{margin:0 0 14px;font-size:20px}
+code{font:600 16px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em}
+#auth{height:100%;display:grid;place-items:center;padding:16px;overflow:auto}
+.ac{width:min(380px,100%);background:var(--s1);border:1px solid var(--line);border-radius:24px;padding:28px}
+.ac h1{margin:12px 0 2px;font-size:28px;letter-spacing:.06em}
+.logo{width:52px;height:52px;border-radius:16px;background:var(--ac);display:grid;place-items:center;color:#fff}
+.tl{color:var(--mt);margin:0 0 8px}
+.er{color:var(--er);min-height:20px;margin:12px 0 0;font-size:14px}
+.w{width:100%;margin-top:16px}
+.lnk{display:block;margin:12px auto 0;color:var(--ac2);font-size:14px}
+#app{display:grid;grid-template-columns:auto minmax(0,1fr) auto;height:100%}
+#nav{display:flex;background:var(--s1);border-right:1px solid var(--line);min-height:0}
+#rail{width:72px;padding:12px 0;display:flex;flex-direction:column;align-items:center;gap:10px;overflow-y:auto;background:var(--bg);border-right:1px solid var(--line)}
+.rb{width:48px;height:48px;border-radius:16px;background:var(--s2);display:grid;place-items:center;font-weight:700;color:var(--mt);transition:.15s;flex:none;position:relative}
+.rb:hover{border-radius:12px;background:var(--s3);color:var(--tx)}
+.rb.on{background:var(--ac);color:#fff;border-radius:12px}
+.rb.add{color:var(--ac2);border:1px dashed var(--line);background:none}
+.sep{width:28px;height:1px;background:var(--line);flex:none}
+.bd{font-style:normal;background:var(--er);color:#fff;border-radius:99px;font-size:11px;min-width:18px;height:18px;display:grid;place-items:center;padding:0 5px}
+.rb .bd{position:absolute;right:-4px;top:-4px}
+#side{width:240px;display:flex;flex-direction:column;min-height:0}
+.sh{padding:16px;font-weight:700;font-size:16px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;min-height:61px;gap:8px}
+.sh span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sl{flex:1;overflow-y:auto;padding:10px 8px}
+.st{display:flex;justify-content:space-between;align-items:center;padding:6px 6px 6px 10px;font-size:13px;color:var(--mt);min-height:34px}
+.it{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;color:var(--mt);text-align:left}
+.it:hover{background:var(--s2);color:var(--tx)}
+.it.on{background:color-mix(in srgb,var(--ac) 20%,transparent);color:var(--tx)}
+.it.un{color:var(--tx);font-weight:700}
+.it span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vp{display:flex;align-items:center;gap:8px;padding:3px 10px 3px 34px;font-size:13px;color:var(--mt)}
+.vp .av{width:22px;height:22px;border-radius:8px;font-size:11px}
+.vbar{display:flex;align-items:center;gap:6px;padding:8px 10px;border-top:1px solid var(--line);background:color-mix(in srgb,var(--ok) 12%,var(--s2));font-size:13px}
+.vbar div{flex:1;min-width:0}
+.vbar b{color:var(--ok);display:block}
+.me{display:flex;align-items:center;gap:10px;padding:10px 10px 10px 12px;border-top:1px solid var(--line);background:var(--s2)}
+.me .g{flex:1;min-width:0}
+.mn{font-weight:600}
+.av{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;font-weight:700;color:#fff;flex:none;position:relative}
+.dot{position:absolute;right:-3px;bottom:-3px;width:12px;height:12px;border-radius:50%;border:2px solid var(--s1)}
+#main{display:flex;flex-direction:column;min-width:0;min-height:0}
+#hd{display:flex;align-items:center;gap:6px;padding:10px 12px 10px 16px;border-bottom:1px solid var(--line);background:var(--s1);min-height:61px}
+#hd h1{font-size:16px;margin:0;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;color:var(--mt);flex:none}
+.ib:hover{background:var(--s2);color:var(--tx)}
+.ib.on{color:var(--er)}
+#msgs{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:16px}
+.m{display:flex;gap:12px}
+.mb{min-width:0}
+.mt{color:var(--mt);font-size:12px;margin-left:8px;font-weight:400}
+.tx{white-space:pre-wrap;word-break:break-word}
+.empty{margin:auto;text-align:center;color:var(--mt);padding:20px}
+.cp{padding:8px 16px 16px}
+.cb{display:flex;gap:8px;align-items:flex-end;background:var(--s2);border:1px solid var(--line);border-radius:16px;padding:6px 6px 6px 14px}
+.cb:focus-within{border-color:var(--ac)}
+textarea{flex:1;background:none;border:0;outline:0;color:var(--tx);font:inherit;resize:none;max-height:140px;padding:8px 0;min-width:0}
+.send{width:40px;height:40px;border-radius:12px;background:var(--ac);color:#fff;display:grid;place-items:center;flex:none}
+#mem{width:230px;background:var(--s1);border-left:1px solid var(--line);overflow-y:auto;padding:14px 10px}
+#app.nomem #mem{display:none}
+#app.nomem{grid-template-columns:auto minmax(0,1fr)}
+.fv{display:flex;flex-direction:column;gap:14px;width:min(640px,100%);margin:0 auto}
+.box{background:var(--s1);border:1px solid var(--line);border-radius:16px;padding:16px}
+.idr{display:flex;gap:8px;align-items:center;justify-content:space-between;margin-top:8px}
+.idr .in{flex:1}
+.fr{display:flex;align-items:center;gap:10px;padding:8px 0}
+.fr .g{flex:1;min-width:0}
+.only-m{display:none}
+#scrim{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:20;display:none}
+#modal{position:fixed;inset:0;display:none;place-items:center;background:rgba(0,0,0,.6);z-index:50;padding:16px}
+#modal.on{display:grid}
+.card{width:min(440px,100%);max-height:90%;overflow:auto;background:var(--s1);border:1px solid var(--line);border-radius:20px;padding:20px}
+.in{width:100%;padding:11px 12px;border-radius:12px;background:var(--s2);border:1px solid var(--line);color:var(--tx);font:inherit;outline:0}
+.in:focus{border-color:var(--ac)}
+.row{display:flex;gap:10px;justify-content:flex-end;margin-top:18px}
+.btn{padding:10px 16px;border-radius:12px;background:var(--ac);color:#fff;font-weight:600}
+.btn.g{background:var(--s3);color:var(--tx)}
+.btn.s{padding:7px 12px;font-size:14px}
+.lb{display:block;margin:16px 0 8px;color:var(--mt);font-size:13px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 12px;border-radius:10px;background:var(--s2);border:1px solid var(--line)}
+.chip.on,.sw.on{border-color:var(--ac);box-shadow:0 0 0 2px color-mix(in srgb,var(--ac) 35%,transparent)}
+.sw{width:30px;height:30px;border-radius:50%;border:2px solid var(--line)}
+.res{margin-top:12px;max-height:55vh;overflow-y:auto}
+.res .it{align-items:flex-start}
+#toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--s3);border:1px solid var(--line);padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.2s;z-index:60;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:820px){
+ #app,#app.nomem{grid-template-columns:minmax(0,1fr)}
+ #nav,#mem,#app.nomem #mem{position:fixed;top:0;bottom:0;z-index:30;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);transition:transform .2s}
+ #app.nomem #mem{display:block}
+ #nav{left:0;transform:translateX(-100%)}
+ #mem{right:0;transform:translateX(100%);box-shadow:-8px 0 30px rgba(0,0,0,.4)}
+ body.n #nav,body.m #mem{transform:none}
+ body.n #scrim,body.m #scrim{display:block}
+ .only-m{display:grid}
+ #side{width:min(240px,62vw)}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="auth" hidden></div>
+<div id="app" hidden>
+ <nav id="nav"><div id="rail"></div><aside id="side"></aside></nav>
+ <main id="main">
+  <header id="hd"></header>
+  <div id="msgs"></div>
+  <div class="cp"><div class="cb"><textarea id="ta" rows="1" maxlength="2000"></textarea><button class="send" id="sb" aria-label="Senden"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div></div>
+ </main>
+ <aside id="mem"></aside>
+</div>
+<div id="scrim"></div><div id="modal"></div><div id="toast"></div><div id="audio" hidden></div>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ST={online:['Online','#3ecf8e'],idle:['Abwesend','#f5b84a'],dnd:['Nicht stören','#f06a6a'],offline:['Offline','#6b6b80']};
+const IC={menu:'<path d="M4 6h16M4 12h16M4 18h16"/>',search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/>',userplus:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M19 8v6M16 11h6"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',plus:'<path d="M12 5v14M5 12h14"/>',orbit:'<circle cx="12" cy="12" r="2.5"/><ellipse cx="12" cy="12" rx="9" ry="4.5" transform="rotate(-30 12 12)"/>',voice:'<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',micoff:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M3 3l18 18"/>',x:'<path d="M6 6l12 12M18 6 6 18"/>'};
+const ic=(n,s=20)=>`<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[n]}</svg>`;
+let TOKEN=null,D=null,WS=null,cur={t:'friends'},CACHE={},UN={},U={},ICE=[{urls:'stun:stun.l.google.com:19302'}],A={email:'',code:''},CHT='text';
+const VC={ch:null,pcs:{},stream:null,muted:false};
+try{TOKEN=localStorage.getItem('orbit_token')}catch(e){}
+let UI={theme:'dark',accent:'#7c6af0'};
+try{Object.assign(UI,JSON.parse(localStorage.getItem('orbit_ui')||'{}'))}catch(e){}
+function applyUI(){document.documentElement.dataset.theme=UI.theme;document.documentElement.style.setProperty('--ac',UI.accent);try{localStorage.setItem('orbit_ui',JSON.stringify(UI))}catch(e){}}
+async function api(p,o={}){
+ const r=await fetch('/api'+p,{method:o.m||(o.b?'POST':'GET'),headers:{'Content-Type':'application/json',...(TOKEN?{Authorization:'Bearer '+TOKEN}:{})},body:o.b?JSON.stringify(o.b):undefined});
+ let j={};try{j=await r.json()}catch(e){}
+ if(r.status===401&&TOKEN&&!p.startsWith('/auth/')){logout(true)}
+ if(!r.ok)throw Object.assign(new Error(j.error||'Etwas ist schiefgelaufen.'),{data:j});
+ return j;
+}
+const nameOf=id=>(U[id]||{}).name||'Unbekannt';
+const hue=n=>{let h=0;for(const c of n)h=(h*31+c.charCodeAt(0))%360;return h};
+const av=(n,st)=>`<div class="av" style="background:hsl(${hue(n)} 38% 42%)">${esc((n[0]||'?').toUpperCase())}${st?`<i class="dot" style="background:${ST[st][1]}"></i>`:''}</div>`;
+const fmt=ts=>{const d=new Date(ts),t=d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===new Date().toDateString()?'Heute, '+t:d.toLocaleDateString('de-DE')+', '+t};
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),3000)}
+const copy=async(t,msg)=>{try{await navigator.clipboard.writeText(t);toast(msg||'Kopiert.')}catch(e){toast('Kopieren nicht möglich. Markiere den Text manuell.')}};
+
+/* ---------- Anmeldung ---------- */
+function authView(step='email',err=''){
+ $('#app').hidden=true;$('#auth').hidden=false;
+ $('#auth').innerHTML=`<form class="ac" id="af"><div class="logo">${ic('orbit',30)}</div><h1>ORBIT</h1><p class="tl">Your people. Your universe.</p>`
+ +(step==='email'?`<label class="lb" for="ae">E-Mail-Adresse</label><input class="in" id="ae" type="email" autocomplete="email" required value="${esc(A.email)}"><button class="btn w">Code senden</button>`
+ :`<p>Wir haben einen 6-stelligen Code an <b>${esc(A.email)}</b> gesendet.</p><label class="lb" for="ac">Code</label><input class="in" id="ac" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required value="${esc(A.code)}">`
+ +(step==='name'?`<label class="lb" for="an">Profilname (wird bei der Registrierung angelegt)</label><input class="in" id="an" maxlength="24" required>`:'')
+ +`<button class="btn w">Anmelden</button><button type="button" class="lnk" id="ab">Andere E-Mail verwenden</button>`)
+ +`<p class="er" id="aer" role="alert">${esc(err)}</p></form>`;
+ const f=$('#af'),first=f.querySelector('input');first&&first.focus();
+ const b=$('#ab');if(b)b.onclick=()=>{A.code='';authView('email')};
+ f.onsubmit=async e=>{
+  e.preventDefault();const btn=f.querySelector('.btn');btn.disabled=true;
+  try{
+   if(step==='email'){A.email=$('#ae').value.trim();await api('/auth/request',{b:{email:A.email}});authView('code')}
+   else{A.code=$('#ac').value.trim();const nm=$('#an');
+    const r=await api('/auth/verify',{b:{email:A.email,code:A.code,name:nm?nm.value:''}});
+    TOKEN=r.token;try{localStorage.setItem('orbit_token',TOKEN)}catch(x){}A.code='';start()}
+  }catch(x){if(x.data&&x.data.needName)authView('name');else{btn.disabled=false;$('#aer').textContent=x.message}}
+ };
+}
+function logout(quiet){
+ if(!quiet&&TOKEN)api('/auth/logout',{b:{}}).catch(()=>{});
+ vLeave(true);TOKEN=null;try{localStorage.removeItem('orbit_token')}catch(e){}
+ if(WS){WS.onclose=null;try{WS.close()}catch(e){}}WS=null;D=null;CACHE={};UN={};cur={t:'friends'};closeM();authView();
+}
+
+/* ---------- Start und Verbindung ---------- */
+async function start(){
+ try{const [c,b]=await Promise.all([api('/config'),api('/bootstrap')]);ICE=c.iceServers||ICE;D=b}catch(e){return authView('email',e.message)}
+ $('#auth').hidden=true;$('#app').hidden=false;indexUsers();connect();render();
+}
+function indexUsers(){U={};const add=u=>U[u.id]=u;add(D.me);D.friends.forEach(add);D.incoming.forEach(add);D.outgoing.forEach(add);D.servers.forEach(s=>s.members.forEach(add))}
+function setUser(u){
+ if(D.me.id===u.id)Object.assign(D.me,u);
+ [D.friends,D.incoming,D.outgoing,...D.servers.map(s=>s.members)].forEach(L=>{const x=L.find(y=>y.id===u.id);if(x)Object.assign(x,u)});
+ if(U[u.id])Object.assign(U[u.id],u);
+}
+function connect(){
+ if(WS){WS.onclose=null;try{WS.close()}catch(e){}}
+ WS=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+ WS.onopen=()=>WS.send(JSON.stringify({t:'auth',token:TOKEN}));
+ WS.onmessage=e=>onWs(JSON.parse(e.data));
+ WS.onclose=()=>{vLeave(true);if(TOKEN)setTimeout(()=>{if(TOKEN){connect();refresh()}},2500)};
+}
+const wsend=o=>{if(WS&&WS.readyState===1)WS.send(JSON.stringify(o))};
+async function refresh(){
+ try{D=await api('/bootstrap')}catch(e){return}
+ indexUsers();
+ if(cur.t==='ch'&&!D.servers.find(s=>s.id===cur.s))cur={t:'friends'};
+ if(cur.t==='ch'&&cur.c&&!curS().channels.find(c=>c.id===cur.c))cur.c=firstText(curS());
+ if(cur.t==='dm'&&!D.friends.find(f=>f.id===cur.id))cur={t:'friends'};
+ render();vSync();
+}
+function onWs(m){
+ if(m.t==='msg'){
+  const L=CACHE[m.key];if(L&&!L.find(x=>x.id===m.m.id))L.push(m.m);
+  if(curKey()===m.key)msgs();
+  else if(m.m.u!==D.me.id){UN[m.key]=1;toast('Neue Nachricht von '+nameOf(m.m.u));side()}
+ }
+ else if(m.t==='user'){setUser(m.user);render()}
+ else if(m.t==='refresh')refresh();
+ else if(m.t==='voice'){D.voice=m.state;vSync();side()}
+ else if(m.t==='vpeers')vStart(m);
+ else if(m.t==='rtc')onRtc(m);
+ else if(m.t==='error')toast(m.error);
+}
+
+/* ---------- Ansichten ---------- */
+const curS=()=>D.servers.find(s=>s.id===cur.s);
+const firstText=s=>{const c=s.channels.find(c=>c.type==='text');return c?c.id:null};
+const curKey=()=>cur.t==='ch'?(cur.c?'c:'+cur.c:null):cur.t==='dm'?'d:'+[D.me.id,cur.id].sort().join('-'):null;
+function render(){
+ $('#app').classList.toggle('nomem',cur.t!=='ch');
+ rail();side();head();mem();
+ $('.cp').hidden=cur.t==='friends';
+ if(cur.t==='friends')friendsView();else{msgs();loadMsgs()}
+}
+function rail(){
+ const home=cur.t!=='ch';
+ $('#rail').innerHTML=`<button class="rb ${home?'on':''}" data-a="friends" title="Direktnachrichten" aria-label="Direktnachrichten">${ic('orbit',26)}${D.incoming.length?`<em class="bd">${D.incoming.length}</em>`:''}</button><i class="sep"></i>`
+ +D.servers.map(s=>`<button class="rb ${!home&&s.id===cur.s?'on':''}" data-a="srv" data-id="${s.id}" title="${esc(s.name)}">${esc(s.name.slice(0,2).toUpperCase())}</button>`).join('')
+ +`<button class="rb add" data-a="addsrv" title="Server erstellen oder beitreten" aria-label="Server erstellen oder beitreten">${ic('plus')}</button>`;
+}
+function side(){
+ const un=k=>UN[k]?' un':'';let h;
+ if(cur.t!=='ch'){
+  h=`<div class="sh">Direktnachrichten</div><div class="sl"><button class="it ${cur.t==='friends'?'on':''}" data-a="friends">${ic('users',18)}<span>Freunde</span>${D.incoming.length?`<em class="bd">${D.incoming.length}</em>`:''}</button><div class="st">Nachrichten</div>`
+  +(D.friends.length?D.friends.map(f=>`<button class="it${un('d:'+[D.me.id,f.id].sort().join('-'))} ${cur.t==='dm'&&cur.id===f.id?'on':''}" data-a="dm" data-id="${f.id}">${av(f.name,f.status)}<span>${esc(f.name)}</span></button>`).join(''):'<p class="empty">Füge Freunde über ihre ORBIT-ID hinzu.</p>')+'</div>';
+ }else{
+  const s=curS(),own=s.owner===D.me.id,add=t=>own?`<button class="ib" style="width:30px;height:30px" data-a="addch" data-v="${t}" aria-label="Kanal erstellen">${ic('plus',16)}</button>`:'';
+  h=`<div class="sh"><span>${esc(s.name)}</span><button class="ib" data-a="invite" aria-label="Personen einladen">${ic('userplus')}</button></div><div class="sl"><div class="st">Textkanäle${add('text')}</div>`
+  +s.channels.filter(c=>c.type==='text').map(c=>`<button class="it${un('c:'+c.id)} ${c.id===cur.c?'on':''}" data-a="ch" data-id="${c.id}"><b>#</b><span>${esc(c.name)}</span></button>`).join('')
+  +`<div class="st">Sprachkanäle${add('voice')}</div>`
+  +s.channels.filter(c=>c.type==='voice').map(c=>`<button class="it ${VC.ch===c.id?'on':''}" data-a="vj" data-id="${c.id}">${ic('voice',18)}<span>${esc(c.name)}</span></button>`+(D.voice[c.id]||[]).map(id=>`<div class="vp">${av(nameOf(id))}<span>${esc(nameOf(id))}</span></div>`).join('')).join('')+'</div>';
+ }
+ if(VC.ch){let cn='';D.servers.forEach(s=>s.channels.forEach(c=>{if(c.id===VC.ch)cn=c.name}));
+  h+=`<div class="vbar"><div><b>Sprache verbunden</b>${esc(cn)}</div><button class="ib ${VC.muted?'on':''}" data-a="mute" aria-label="Mikrofon stummschalten">${ic(VC.muted?'micoff':'mic',18)}</button><button class="ib" data-a="vl" aria-label="Sprachkanal verlassen">${ic('x',18)}</button></div>`}
+ h+=`<div class="me">${av(D.me.name,D.me.status)}<div class="g"><div class="mn" style="overflow:hidden;text-overflow:ellipsis">${esc(D.me.name)}</div><small>${ST[D.me.status][0]}</small></div><button class="ib" data-a="settings" aria-label="Einstellungen">${ic('gear')}</button></div>`;
+ $('#side').innerHTML=h;
+}
+function head(){
+ let t='Freunde';const dm=cur.t==='dm',ch=cur.t==='ch';
+ if(dm)t='@ '+esc(nameOf(cur.id));
+ if(ch){const s=curS(),c=s.channels.find(x=>x.id===cur.c);t=(c?'# '+esc(c.name):'Server')+' <small>'+esc(s.name)+'</small>'}
+ $('#hd').innerHTML=`<button class="ib only-m" data-a="nav" aria-label="Navigation">${ic('menu')}</button><h1>${t}</h1><button class="ib" data-a="search" aria-label="Suche">${ic('search')}</button>${ch?`<button class="ib only-m" data-a="mem" aria-label="Mitglieder">${ic('users')}</button>`:''}`;
+ const ta=$('#ta'),k=curKey();ta.disabled=!k;
+ ta.placeholder=dm?'Nachricht an '+nameOf(cur.id):ch&&k?'Nachricht an #'+curS().channels.find(c=>c.id===cur.c).name:'Kein Textkanal vorhanden';
+}
+function msgs(){
+ const k=curKey(),L=k&&CACHE[k];
+ $('#msgs').innerHTML=!k?'<div class="empty">Dieser Server hat noch keinen Textkanal.</div>':!L?'<div class="empty">Lade Nachrichten…</div>':L.length?L.map(m=>`<div class="m">${av(nameOf(m.u))}<div class="mb"><div class="mn">${esc(nameOf(m.u))}<span class="mt">${fmt(m.ts)}</span></div><div class="tx">${esc(m.t)}</div></div></div>`).join(''):'<div class="empty">Hier ist noch nichts los. Schreib die erste Nachricht.</div>';
+ $('#msgs').scrollTop=1e9;
+}
+async function loadMsgs(){
+ const k=curKey();if(!k)return;delete UN[k];
+ if(!CACHE[k]){try{CACHE[k]=(await api('/messages?key='+encodeURIComponent(k))).msgs}catch(e){return toast(e.message)}if(curKey()===k)msgs()}
+}
+function mem(){
+ if(cur.t!=='ch'){$('#mem').innerHTML='';return}
+ const all=[...curS().members].sort((a,b)=>(a.status==='offline')-(b.status==='offline'));
+ $('#mem').innerHTML=`<div class="st">Mitglieder (${all.length})</div>`+all.map(m=>`<button class="it" data-a="memb" data-id="${m.id}" style="${m.status==='offline'?'opacity:.6':''}">${av(m.name,m.status)}<span>${esc(m.name)}<br><small>${ST[m.status][0]}</small></span></button>`).join('');
+}
+function friendsView(){
+ const me=D.me,row=(u,btns)=>`<div class="fr">${av(u.name,u.status)}<div class="g"><div class="mn">${esc(u.name)}</div><small>${ST[u.status][0]}</small></div>${btns}</div>`;
+ $('#msgs').innerHTML=`<div class="fv"><div class="box"><small>Deine ORBIT-ID</small><div class="idr"><code>${esc(me.friendId)}</code><button class="btn g s" data-a="copyid">Kopieren</button></div><small>Teile diese ID mit Freunden, damit sie dich hinzufügen können.</small></div>
+ <div class="box"><label class="lb" for="fi" style="margin-top:0">Freund hinzufügen</label><div class="idr" style="margin-top:0"><input class="in" id="fi" placeholder="ORBIT-XXXX-XXXX" maxlength="15" autocapitalize="characters" autocomplete="off"><button class="btn" data-a="fadd">Hinzufügen</button></div></div>`
+ +(D.incoming.length?`<div class="box"><div class="mn">Anfragen (${D.incoming.length})</div>`+D.incoming.map(u=>row(u,`<button class="btn s" data-a="facc" data-id="${u.id}">Annehmen</button><button class="btn g s" data-a="fdec" data-id="${u.id}">Ablehnen</button>`)).join('')+'</div>':'')
+ +(D.outgoing.length?`<div class="box"><div class="mn">Gesendet</div>`+D.outgoing.map(u=>row(u,`<button class="btn g s" data-a="frm" data-id="${u.id}">Zurückziehen</button>`)).join('')+'</div>':'')
+ +`<div class="box"><div class="mn">Freunde (${D.friends.length})</div>`+(D.friends.length?D.friends.map(u=>row(u,`<button class="btn s" data-a="dm" data-id="${u.id}">Nachricht</button><button class="btn g s" data-a="frm" data-id="${u.id}">Entfernen</button>`)).join(''):'<p class="empty" style="padding:12px">Noch keine Freunde. Gib oben eine ORBIT-ID ein.</p>')+'</div></div>';
+}
+
+/* ---------- Dialoge ---------- */
+function modal(html,mount){const m=$('#modal');m.innerHTML=`<div class="card">${html}</div>`;m.classList.add('on');if(mount)mount()}
+function closeM(){$('#modal').classList.remove('on')}
+const closeD=()=>document.body.classList.remove('n','m');
+function addsrv(){
+ modal(`<h2>Server erstellen oder beitreten</h2><label class="lb" for="sn1" style="margin-top:0">Neuer Server</label><div class="idr" style="margin-top:0"><input class="in" id="sn1" placeholder="Servername" maxlength="32"><button class="btn" id="sc">Erstellen</button></div>
+ <label class="lb" for="sn2">Mit Einladungscode beitreten</label><div class="idr" style="margin-top:0"><input class="in" id="sn2" placeholder="Code" maxlength="8" autocapitalize="characters"><button class="btn g" id="sj">Beitreten</button></div><div class="row"><button class="btn g" data-a="close">Schließen</button></div>`,()=>{
+  $('#sc').onclick=async()=>{try{const r=await api('/servers',{b:{name:$('#sn1').value}});closeM();await refresh();go({t:'ch',s:r.id,c:firstText(curS())})}catch(e){toast(e.message)}};
+  $('#sj').onclick=async()=>{try{const r=await api('/servers/join',{b:{invite:$('#sn2').value}});closeM();await refresh();const s=D.servers.find(x=>x.id===r.id);go({t:'ch',s:s.id,c:firstText(s)})}catch(e){toast(e.message)}};
+ });
+}
+function addch(t){
+ CHT=t;
+ const draw=()=>modal(`<h2>Kanal erstellen</h2><div class="chips"><button class="chip ${CHT==='text'?'on':''}" data-a="cht" data-v="text"># Text</button><button class="chip ${CHT==='voice'?'on':''}" data-a="cht" data-v="voice">Sprache</button></div><label class="lb" for="cn">Name</label><input class="in" id="cn" maxlength="24" placeholder="${CHT==='text'?'kanalname':'Lounge'}"><div class="row"><button class="btn g" data-a="close">Abbrechen</button><button class="btn" id="cok">Erstellen</button></div>`,()=>{
+  const i=$('#cn');i.focus();const go=async()=>{try{await api('/servers/'+cur.s+'/channels',{b:{name:i.value,type:CHT}});closeM();refresh()}catch(e){toast(e.message)}};$('#cok').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go()}});
+ addch.draw=draw;draw();
+}
+function invite(){const s=curS();modal(`<h2>Personen einladen</h2><p>Teile diesen Einladungscode für <b>${esc(s.name)}</b>:</p><div class="idr"><code>${esc(s.invite)}</code><button class="btn g s" data-a="copyinv">Kopieren</button></div><div class="row"><button class="btn" data-a="close">Fertig</button></div>`)}
+function settings(){
+ modal(`<h2>Einstellungen</h2><span class="lb" style="margin-top:0">Deine ORBIT-ID</span><div class="idr" style="margin-top:0"><code>${esc(D.me.friendId)}</code><button class="btn g s" data-a="copyid">Kopieren</button></div><small>${esc(D.me.email)}</small>
+ <label class="lb" for="sn">Profilname</label><input class="in" id="sn" value="${esc(D.me.name)}" maxlength="24">
+ <span class="lb">Status</span><div class="chips">${[['online','Online'],['idle','Abwesend'],['dnd','Nicht stören'],['offline','Unsichtbar']].map(([k,v])=>`<button class="chip ${D.me.status===k?'on':''}" data-a="sst" data-v="${k}">${v}</button>`).join('')}</div>
+ <span class="lb">Theme</span><div class="chips"><button class="chip ${UI.theme==='dark'?'on':''}" data-a="sth" data-v="dark">Dunkel</button><button class="chip ${UI.theme==='light'?'on':''}" data-a="sth" data-v="light">Hell</button></div>
+ <span class="lb">Akzentfarbe</span><div class="chips">${['#7c6af0','#4f8cff','#2fbf9b','#e0709a','#e8913a'].map(c=>`<button class="sw ${UI.accent===c?'on':''}" style="background:${c}" data-a="sac" data-v="${c}" aria-label="Akzentfarbe ${c}"></button>`).join('')}</div>
+ <div class="row"><button class="btn g" data-a="logout">Abmelden</button><button class="btn" data-a="sok">Fertig</button></div>`,()=>{$('#sn').onchange=saveName});
+}
+async function saveName(){const i=$('#sn'),n=i&&i.value.trim();if(n&&n!==D.me.name){try{await api('/me',{m:'PATCH',b:{name:n}});D.me.name=n;U[D.me.id].name=n;render()}catch(e){toast(e.message)}}}
+function search(){
+ modal(`<input class="in" id="qs" placeholder="Nachrichten und Channels durchsuchen" aria-label="Suche"><div id="qr" class="res"><p class="empty">Gib einen Suchbegriff ein.</p></div>`,()=>{
+  const i=$('#qs');i.focus();let t;i.oninput=()=>{clearTimeout(t);t=setTimeout(async()=>{
+   const q=i.value.trim();if(!q){$('#qr').innerHTML='<p class="empty">Gib einen Suchbegriff ein.</p>';return}
+   try{const r=(await api('/search?q='+encodeURIComponent(q))).results;
+    $('#qr').innerHTML=r.map((x,n)=>x.type==='ch'?`<button class="it" data-a="sgo" data-n="${n}"><b>#</b><span>${esc(x.label)}</span></button>`:`<button class="it" data-a="sgo" data-n="${n}"><span><small>${esc(x.label)} · ${esc(x.u)}</small><br>${esc(x.text)}</span></button>`).join('')||'<p class="empty">Keine Treffer.</p>';
+    search.r=r}catch(e){$('#qr').innerHTML='<p class="empty">'+esc(e.message)+'</p>'}},250)};
+ });
+}
+function go(c){cur=c;closeD();render()}
+function memb(id){
+ const u=U[id];if(!u)return;
+ if(u.id===D.me.id)return settings();
+ if(D.friends.find(f=>f.id===id))return go({t:'dm',id});
+ const pend=D.outgoing.find(f=>f.id===id);
+ modal(`<h2>${esc(u.name)}</h2><p>${pend?'Deine Freundschaftsanfrage ist noch offen.':'Ihr seid noch nicht befreundet.'}</p><div class="row"><button class="btn g" data-a="close">Schließen</button>${pend?'':`<button class="btn" data-a="mfr" data-id="${id}">Freundschaft anfragen</button>`}</div>`);
+}
+
+/* ---------- Aktionen ---------- */
+document.addEventListener('click',async e=>{
+ if(e.target.id==='modal'){closeM();return}
+ if(e.target.id==='scrim'){closeD();return}
+ const b=e.target.closest('[data-a]');if(!b)return;
+ const a=b.dataset.a,d=b.dataset;
+ try{switch(a){
+  case 'close':closeM();break;
+  case 'nav':document.body.classList.toggle('n');document.body.classList.remove('m');break;
+  case 'mem':document.body.classList.toggle('m');document.body.classList.remove('n');break;
+  case 'friends':go({t:'friends'});break;
+  case 'dm':go({t:'dm',id:d.id});break;
+  case 'srv':{const s=D.servers.find(x=>x.id===d.id);go({t:'ch',s:s.id,c:firstText(s)});break}
+  case 'ch':go({t:'ch',s:cur.s,c:d.id});break;
+  case 'addsrv':closeD();addsrv();break;
+  case 'addch':closeD();addch(d.v);break;
+  case 'cht':CHT=d.v;{const v=$('#cn')?$('#cn').value:'';addch.draw();$('#cn').value=v}break;
+  case 'invite':closeD();invite();break;
+  case 'copyinv':copy(curS().invite,'Einladungscode kopiert.');break;
+  case 'copyid':copy(D.me.friendId,'ORBIT-ID kopiert.');break;
+  case 'search':closeD();search();break;
+  case 'sgo':{const x=search.r[+d.n];closeM();if(x.type==='ch')go({t:'ch',s:x.s,c:x.c});else if(x.key[0]==='c'){const id=x.key.slice(2),s=D.servers.find(s=>s.channels.some(c=>c.id===id));go({t:'ch',s:s.id,c:id})}else go({t:'dm',id:x.key.slice(2).split('-').find(i=>i!==D.me.id)});break}
+  case 'settings':closeD();settings();break;
+  case 'sst':await saveName();await api('/me',{m:'PATCH',b:{status:d.v}});D.me.status=d.v;render();settings();break;
+  case 'sth':await saveName();UI.theme=d.v;applyUI();settings();break;
+  case 'sac':await saveName();UI.accent=d.v;applyUI();settings();break;
+  case 'sok':await saveName();closeM();break;
+  case 'logout':logout();break;
+  case 'fadd':{const i=$('#fi'),r=await api('/friends/add',{b:{friendId:i.value}});i.value='';toast('Anfrage an '+r.name+' gesendet.');refresh();break}
+  case 'facc':await api('/friends/respond',{b:{id:d.id,accept:true}});refresh();break;
+  case 'fdec':await api('/friends/respond',{b:{id:d.id,accept:false}});refresh();break;
+  case 'frm':await api('/friends/'+d.id,{m:'DELETE'});refresh();break;
+  case 'memb':closeD();memb(d.id);break;
+  case 'mfr':{const r=await api('/friends/add',{b:{userId:d.id}});closeM();toast('Anfrage an '+r.name+' gesendet.');refresh();break}
+  case 'vj':closeD();vJoin(d.id);break;
+  case 'vl':vLeave();break;
+  case 'mute':VC.muted=!VC.muted;if(VC.stream)VC.stream.getAudioTracks().forEach(t=>t.enabled=!VC.muted);side();break;
+ }}catch(x){toast(x.message)}
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){closeM();closeD()}
+ if(e.key==='Enter'&&e.target.id==='fi')$('[data-a=fadd]').click();
+});
+const ta=$('#ta');
+ta.addEventListener('input',()=>{ta.style.height='auto';ta.style.height=Math.min(ta.scrollHeight,140)+'px'});
+ta.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+$('#sb').onclick=send;
+function send(){const t=ta.value.trim(),k=curKey();if(!t||!k)return;wsend({t:'msg',key:k,text:t});ta.value='';ta.style.height='auto'}
+
+/* ---------- Sprachkanäle (WebRTC, Mesh) ---------- */
+async function vJoin(ch){
+ if(VC.ch===ch)return;if(VC.ch)vLeave();
+ if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia)return toast('Mikrofon nicht verfügbar. Sprachkanäle benötigen HTTPS.');
+ try{VC.stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true}})}catch(e){return toast('Der Mikrofonzugriff wurde nicht erlaubt.')}
+ VC.ch=ch;VC.muted=false;wsend({t:'vjoin',ch});side();
+}
+function vStart(m){if(m.ch!==VC.ch)return;m.peers.forEach(id=>mkPc(id,true))}
+function mkPc(id,init){
+ if(VC.pcs[id])return VC.pcs[id];
+ const pc=new RTCPeerConnection({iceServers:ICE}),p={pc,q:Promise.resolve(),pend:[]};VC.pcs[id]=p;
+ VC.stream.getTracks().forEach(t=>pc.addTrack(t,VC.stream));
+ pc.onicecandidate=e=>{if(e.candidate)wsend({t:'rtc',to:id,data:{c:e.candidate}})};
+ pc.ontrack=e=>{let a=document.getElementById('a'+id);if(!a){a=document.createElement('audio');a.id='a'+id;a.autoplay=true;$('#audio').appendChild(a)}a.srcObject=e.streams[0];a.play().catch(()=>{})};
+ if(init)p.q=p.q.then(async()=>{const o=await pc.createOffer();await pc.setLocalDescription(o);wsend({t:'rtc',to:id,data:{d:pc.localDescription}})}).catch(()=>{});
+ return p;
+}
+function onRtc(m){
+ if(!VC.ch||!VC.stream)return;
+ const p=mkPc(m.from,false),pc=p.pc;
+ p.q=p.q.then(async()=>{
+  if(m.data.d){
+   await pc.setRemoteDescription(m.data.d);
+   for(const c of p.pend.splice(0))await pc.addIceCandidate(c).catch(()=>{});
+   if(m.data.d.type==='offer'){const an=await pc.createAnswer();await pc.setLocalDescription(an);wsend({t:'rtc',to:m.from,data:{d:pc.localDescription}})}
+  }else if(m.data.c){if(pc.remoteDescription)await pc.addIceCandidate(m.data.c).catch(()=>{});else p.pend.push(m.data.c)}
+ }).catch(()=>{});
+}
+function vClose(id){const p=VC.pcs[id];if(p){try{p.pc.close()}catch(e){}delete VC.pcs[id]}const a=document.getElementById('a'+id);if(a)a.remove()}
+function vSync(){if(!VC.ch)return;const us=D.voice[VC.ch]||[];Object.keys(VC.pcs).forEach(id=>{if(!us.includes(id))vClose(id)})}
+function vLeave(silent){
+ if(!VC.ch&&!VC.stream)return;
+ Object.keys(VC.pcs).forEach(vClose);
+ if(VC.stream)VC.stream.getTracks().forEach(t=>t.stop());
+ VC.stream=null;if(!silent&&VC.ch)wsend({t:'vleave'});VC.ch=null;VC.muted=false;
+ if(D)side();
+}
+
+applyUI();
+if(TOKEN)start();else authView();
+</script>
+</body>
+</html>
